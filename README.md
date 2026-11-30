@@ -31,7 +31,7 @@ The repository is a **research and portfolio project**. Its predictions are not 
 - ROC-AUC, average precision, precision, recall, F1, specificity and confusion-matrix reporting.
 - Persisted model pipeline, metadata and evaluation report.
 - FastAPI inference endpoint with input validation.
-- Automated tests and continuous integration.
+- Automated tests and continuous integration, including a full training run against the committed dataset.
 
 ## Repository structure
 
@@ -85,11 +85,11 @@ python -m pip install --upgrade pip
 pip install -e ".[dev]"
 ```
 
-### 3. Run tests
+### 3. Run tests and lint
 
 ```bash
 pytest
-ruff check .
+ruff check src tests
 ```
 
 ### 4. Train and evaluate
@@ -98,7 +98,7 @@ ruff check .
 python -m diabetes_risk.train --data data/raw/diabetes.csv
 ```
 
-The command writes the selected fitted pipeline to `models/` and evaluation artefacts to `reports/`. These generated files are intentionally excluded from Git. See [the model card](docs/model-card.md) for the evaluation design and limitations.
+The command writes the selected fitted pipeline to `models/` and evaluation artefacts to `reports/`. These generated files are intentionally excluded from Git. GitHub Actions also runs this training command and stores the model and evaluation report as downloadable workflow artefacts. See [the model card](docs/model-card.md) for the evaluation design and limitations.
 
 ### 5. Start the prediction API
 
