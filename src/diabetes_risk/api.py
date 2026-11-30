@@ -69,7 +69,7 @@ def predict(measurements: PatientMeasurements) -> dict:
     row = pd.DataFrame([{column: payload[column] for column in FEATURE_COLUMNS}])
     score = float(model.predict_proba(row)[0, 1])
     return {
-        "estimated_positive_class_probability": round(score, 6),
+        "positive_class_score": round(score, 6),
         "research_classification": int(score >= DECISION_THRESHOLD),
         "decision_threshold": DECISION_THRESHOLD,
         "disclaimer": "Research only; this output is not a medical diagnosis.",
