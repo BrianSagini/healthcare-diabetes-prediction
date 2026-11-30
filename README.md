@@ -147,19 +147,43 @@ The repository contains 768 observations and eight input variables, plus the bin
 
 Some zero values in Glucose, BloodPressure, SkinThickness, Insulin and BMI are treated as missing during preprocessing. Zero is retained for Pregnancies and is not globally replaced. The dataset is small and population-specific; see [the data card](docs/data-card.md).
 
+## Findings at a glance
+
+The following figures summarise the reproducible training run executed by GitHub Actions on 30 November 2026. The model was selected using cross-validation on the training partition; the holdout set was used only for final evaluation.
+
+### Candidate model comparison
+
+![Five-fold cross-validation ROC-AUC comparison](docs/images/model-comparison.svg)
+
+Logistic Regression was selected with mean cross-validation ROC-AUC of **0.8444**, compared with **0.8389** for Random Forest.
+
+### Held-out model performance
+
+![Holdout model performance metrics](docs/images/holdout-performance.svg)
+
+On the seeded 20% holdout set, Logistic Regression achieved **81.26% ROC-AUC**, **73.38% accuracy**, **70.37% recall**, **60.32% precision**, and **75.00% specificity** at the default 0.50 threshold.
+
+### What the model got right and wrong
+
+![Holdout confusion matrix](docs/images/holdout-confusion-matrix.svg)
+
+The confusion matrix contains 75 true negatives, 25 false positives, 16 false negatives and 38 true positives across 154 held-out observations.
+
+These figures are descriptive results from one random split of a small source dataset. They are not external validation, calibrated clinical probabilities or evidence of clinical utility. See the [model card](docs/model-card.md) for methodology and limitations.
+
 ## Evaluation approach
 
 The training workflow:
 
 1. Validates required columns, target values and basic data types.
-2. Creates a stratified holdout set.
-3. Fits preprocessing only within each training fold using scikit-learn pipelines.
-4. Compares Logistic Regression and Random Forest using stratified cross-validation on the training partition.
+2. Creates a stratified 80/20 holdout set using a fixed random seed.
+3. Fits imputation and scaling only within the training folds using scikit-learn pipelines.
+4. Compares Logistic Regression and Random Forest using five-fold stratified cross-validation on the training partition.
 5. Selects the model by mean cross-validated ROC-AUC.
 6. Evaluates the selected model once on the held-out test partition.
-7. Saves the fitted pipeline, metrics, classification report and run metadata.
+7. Saves the fitted pipeline, metrics, classification report and dataset/run metadata.
 
-No performance number is presented as a guaranteed or clinically meaningful result. Run the workflow in your environment to generate fresh metrics.
+The checked-in diagrams document the successful CI run. Run the training command locally to generate fresh metrics for the current dataset file; update the diagrams and model card whenever the dataset or methodology changes.
 
 ## Documentation
 
@@ -173,7 +197,7 @@ No performance number is presented as a guaranteed or clinically meaningful resu
 
 - The dataset contains only 768 records and is not representative of all populations.
 - The target represents the label in the source dataset; it is not a prospective diagnosis of future diabetes.
-- Historical notebook metrics are exploratory and should not be compared directly with fresh results unless the split, preprocessing and evaluation protocol match.
+- The notebooks are maintained analysis companions to the Python training package; run them from top to bottom to regenerate exploratory plots and evaluation figures.
 - The project has not undergone external clinical validation, prospective evaluation, regulatory assessment or security certification.
 - Do not use this project to make decisions about an individual's diagnosis, treatment, insurance, employment or access to services.
 
