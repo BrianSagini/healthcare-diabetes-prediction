@@ -48,8 +48,7 @@ The repository is a **research and portfolio project**. Its predictions are not 
 │   └── roadmap.md
 ├── models/                 # Generated locally; not committed
 ├── notebooks/
-│   ├── Diabetes Prediction Using Machine Learning.ipynb
-│   └── healthcare_diabetis_project.ipynb
+│   └── diabetes_prediction_end_to_end.ipynb  # Single visual project walkthrough
 ├── reports/                # Generated locally; not committed
 ├── scripts/
 │   └── generate_readme_figures.py
@@ -84,7 +83,7 @@ python -m venv .venv
 source .venv/bin/activate
 
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
+pip install -e ".[dev,notebook]"
 ```
 
 ### 3. Run tests and lint
@@ -187,14 +186,17 @@ The training workflow:
 
 The checked-in diagrams are regenerated from `reports/evaluation.json` during CI. On pushes to `main`, updated SVGs are committed automatically when model results change. The model card should still be reviewed whenever the dataset or methodology changes.
 
-## Interactive notebooks
+## End-to-end visual notebook
 
-The notebooks are maintained companions to the Python package:
+The project now has **one consolidated notebook**:
 
-1. [Exploratory Data Analysis & Reproducible Modelling](notebooks/healthcare_diabetis_project.ipynb) — dataset overview, zero-sentinel review, feature distributions, model training and evaluation.
-2. [Model Evaluation & Findings](notebooks/Diabetes%20Prediction%20Using%20Machine%20Learning.ipynb) — cross-validation comparison, holdout metrics and confusion-matrix interpretation.
+[Open the complete visual project notebook](notebooks/diabetes_prediction_end_to_end.ipynb)
 
-Run the training command before opening the second notebook. Both notebooks load the same training implementation and evaluation JSON used by the command-line workflow; they do not maintain separate model-training logic.
+It showcases the complete workflow in one place: dataset overview, data quality, exploratory charts, feature correlations, preprocessing, Logistic Regression and Random Forest comparison, holdout metrics, confusion matrix, model artifact, optional FastAPI endpoint, CI/testing and responsible-use limitations.
+
+The key charts are embedded in the notebook so they appear immediately in GitHub's notebook viewer without requiring the reader to execute the cells first. Running the notebook regenerates the visuals from the repository dataset and evaluation report. Install the notebook dependencies with `pip install -e ".[dev,notebook]"`, then run all cells from top to bottom.
+
+The former two notebooks have been consolidated and removed to avoid duplicated or fragmented project walkthroughs.
 
 ## Documentation
 
