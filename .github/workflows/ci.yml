@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  test-and-train:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -27,8 +27,30 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Lint
+      - name: Lint maintained Python source and tests
         run: ruff check src tests
 
-      - name: Test
+      - name: Run automated tests
         run: pytest
+
+      - name: Train models and evaluate held-out data
+        run: |
+          python -m diabetes_risk.train \
+            --data data/raw/diabetes.csv \
+            --models-dir models \
+            --reports-dir reports
+
+      - name: Verify generated model and evaluation report
+        run: |
+          test -s models/diabetes_risk_pipeline.joblib
+          test -s reports/evaluation.json
+          python -c "import json; r=json.load(open('reports/evaluation.json')); assert r['dataset']['rows'] == 768; assert 0 <= r['holdout_metrics']['roc_auc'] <= 1; print(json.dumps({'selected_model': r['methodology']['selected_model'], 'cross_validation_roc_auc': r['methodology']['cross_validation_roc_auc'], 'holdout_metrics': {k:v for k,v in r['holdout_metrics'].items() if k != 'classification_report'}}, indent=2))"
+
+      - name: Upload model and evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: diabetes-model-evaluation
+          path: |
+            models/diabetes_risk_pipeline.joblib
+            reports/evaluation.json
+          retention-days: 14
