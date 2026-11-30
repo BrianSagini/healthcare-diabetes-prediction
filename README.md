@@ -51,6 +51,8 @@ The repository is a **research and portfolio project**. Its predictions are not 
 │   ├── Diabetes Prediction Using Machine Learning.ipynb
 │   └── healthcare_diabetis_project.ipynb
 ├── reports/                # Generated locally; not committed
+├── scripts/
+│   └── generate_readme_figures.py
 ├── src/diabetes_risk/
 │   ├── api.py
 │   ├── data.py
@@ -89,7 +91,7 @@ pip install -e ".[dev]"
 
 ```bash
 pytest
-ruff check src tests
+ruff check src tests scripts
 ```
 
 ### 4. Train and evaluate
@@ -98,7 +100,7 @@ ruff check src tests
 python -m diabetes_risk.train --data data/raw/diabetes.csv
 ```
 
-The command writes the selected fitted pipeline to `models/` and evaluation artefacts to `reports/`. These generated files are intentionally excluded from Git. GitHub Actions also runs this training command and stores the model and evaluation report as downloadable workflow artefacts. See [the model card](docs/model-card.md) for the evaluation design and limitations.
+The command writes the selected fitted pipeline to `models/` and evaluation artefacts to `reports/`. These generated files are intentionally excluded from Git. To refresh the README figures locally after training, run `python scripts/generate_readme_figures.py`. GitHub Actions runs training, regenerates the three SVG figures from the resulting evaluation JSON, and stores the model, report and figures as downloadable workflow artefacts. On pushes to `main`, CI commits refreshed figures when their contents change. See [the model card](docs/model-card.md) for the evaluation design and limitations.
 
 ### 5. Start the prediction API
 
@@ -149,25 +151,25 @@ Some zero values in Glucose, BloodPressure, SkinThickness, Insulin and BMI are t
 
 ## Findings at a glance
 
-The following figures summarise the reproducible training run executed by GitHub Actions on 30 November 2026. The model was selected using cross-validation on the training partition; the holdout set was used only for final evaluation.
+The following figures are generated directly from the latest evaluation report produced by the training pipeline. The model is selected using cross-validation on the training partition; the holdout set is used only for final evaluation.
 
 ### Candidate model comparison
 
 ![Five-fold cross-validation ROC-AUC comparison](docs/images/model-comparison.svg)
 
-Logistic Regression was selected with mean cross-validation ROC-AUC of **0.8444**, compared with **0.8389** for Random Forest.
+The chart displays the cross-validation ROC-AUC for each candidate model and identifies the model selected by the training pipeline.
 
 ### Held-out model performance
 
 ![Holdout model performance metrics](docs/images/holdout-performance.svg)
 
-On the seeded 20% holdout set, Logistic Regression achieved **81.26% ROC-AUC**, **73.38% accuracy**, **70.37% recall**, **60.32% precision**, and **75.00% specificity** at the default 0.50 threshold.
+The chart reports the selected model's holdout metrics at the configured decision threshold.
 
 ### What the model got right and wrong
 
 ![Holdout confusion matrix](docs/images/holdout-confusion-matrix.svg)
 
-The confusion matrix contains 75 true negatives, 25 false positives, 16 false negatives and 38 true positives across 154 held-out observations.
+The confusion matrix shows the latest holdout true-negative, false-positive, false-negative and true-positive counts.
 
 These figures are descriptive results from one random split of a small source dataset. They are not external validation, calibrated clinical probabilities or evidence of clinical utility. See the [model card](docs/model-card.md) for methodology and limitations.
 
@@ -183,7 +185,7 @@ The training workflow:
 6. Evaluates the selected model once on the held-out test partition.
 7. Saves the fitted pipeline, metrics, classification report and dataset/run metadata.
 
-The checked-in diagrams document the successful CI run. Run the training command locally to generate fresh metrics for the current dataset file; update the diagrams and model card whenever the dataset or methodology changes.
+The checked-in diagrams are regenerated from `reports/evaluation.json` during CI. On pushes to `main`, updated SVGs are committed automatically when model results change. The model card should still be reviewed whenever the dataset or methodology changes.
 
 ## Interactive notebooks
 
