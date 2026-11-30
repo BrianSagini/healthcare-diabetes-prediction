@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test-and-train:
@@ -49,7 +49,7 @@ jobs:
           PY
 
       - name: Lint maintained Python source and tests
-        run: ruff check src tests
+        run: ruff check src tests scripts
 
       - name: Run automated tests
         run: pytest
@@ -61,10 +61,29 @@ jobs:
             --models-dir models \
             --reports-dir reports
 
-      - name: Verify generated model and evaluation report
+      - name: Generate README figures from evaluation report
+        run: python scripts/generate_readme_figures.py --report reports/evaluation.json --output-dir docs/images
+
+      - name: Commit refreshed README figures on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git add docs/images/*.svg
+          if git diff --cached --quiet; then
+            echo "README figures already match the latest evaluation report."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Refresh README evaluation figures"
+            git push origin HEAD:main
+          fi
+
+      - name: Verify generated model, report and figures
         run: |
           test -s models/diabetes_risk_pipeline.joblib
           test -s reports/evaluation.json
+          test -s docs/images/model-comparison.svg
+          test -s docs/images/holdout-performance.svg
+          test -s docs/images/holdout-confusion-matrix.svg
           python -c "import json; r=json.load(open('reports/evaluation.json')); assert r['dataset']['rows'] == 768; assert 0 <= r['holdout_metrics']['roc_auc'] <= 1; print(json.dumps({'selected_model': r['methodology']['selected_model'], 'cross_validation_roc_auc': r['methodology']['cross_validation_roc_auc'], 'holdout_metrics': {k:v for k,v in r['holdout_metrics'].items() if k != 'classification_report'}}, indent=2))"
 
       - name: Upload model and evaluation report
@@ -74,4 +93,5 @@ jobs:
           path: |
             models/diabetes_risk_pipeline.joblib
             reports/evaluation.json
+            docs/images/*.svg
           retention-days: 14
