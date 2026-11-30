@@ -32,17 +32,27 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
+          import nbformat
 
-          notebooks = [Path("notebooks/diabetes_prediction_end_to_end.ipynb")]
-          for path in notebooks:
-              notebook = json.loads(path.read_text(encoding="utf-8"))
-              assert notebook["nbformat"] == 4
-              assert notebook["cells"], f"{path} has no cells"
-              for index, cell in enumerate(notebook["cells"]):
-                  if cell["cell_type"] == "code":
-                      source = "".join(cell["source"])
-                      compile(source, f"{path}:cell-{index}", "exec")
-              print(f"Validated {path}")
+          path = Path("notebooks/diabetes_prediction_end_to_end.ipynb")
+          notebook = json.loads(path.read_text(encoding="utf-8"))
+          assert notebook["nbformat"] == 4
+          assert notebook["cells"], f"{path} has no cells"
+          cell_ids = [cell["id"] for cell in notebook["cells"]]
+          assert len(cell_ids) == len(set(cell_ids)), "Notebook cell IDs must be unique"
+          embedded_visuals = [
+              output
+              for cell in notebook["cells"]
+              for output in cell.get("outputs", [])
+              if "image/svg+xml" in output.get("data", {})
+          ]
+          assert len(embedded_visuals) >= 7, "Expected at least seven embedded visual outputs"
+          nbformat.validate(nbformat.from_dict(notebook))
+          for index, cell in enumerate(notebook["cells"]):
+              if cell["cell_type"] == "code":
+                  source = "".join(cell["source"])
+                  compile(source, f"{path}:cell-{index}", "exec")
+          print(f"Validated {path} with {len(embedded_visuals)} embedded visuals")
           PY
 
       - name: Lint maintained Python source and tests
@@ -85,6 +95,7 @@ jobs:
           assert len(image_outputs) >= 7, f"Expected at least 7 visual outputs, found {len(image_outputs)}"
           print(f"Notebook executed successfully with {len(image_outputs)} visual outputs")
           PY
+          cp /tmp/notebook-validation/executed.ipynb notebooks/diabetes_prediction_end_to_end.ipynb
 
       - name: Generate README figures from evaluation report
         run: python scripts/generate_readme_figures.py --report reports/evaluation.json --output-dir docs/images
@@ -92,7 +103,7 @@ jobs:
       - name: Commit refreshed README figures on main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          git add docs/images/*.svg
+          git add docs/images/*.svg notebooks/diabetes_prediction_end_to_end.ipynb
           if git diff --cached --quiet; then
             echo "README figures already match the latest evaluation report."
           else
