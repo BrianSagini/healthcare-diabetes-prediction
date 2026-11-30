@@ -4,6 +4,8 @@ This script uses only the Python standard library so CI does not need plotting
 packages or network access to keep the repository's summary figures current.
 """
 
+# ruff: noqa: I001
+
 from __future__ import annotations
 
 import argparse
