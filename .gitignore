@@ -1,9 +1,35 @@
+# Python
 __pycache__/
-.ipynb_checkpoints/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
 .env
+.env.*
 
-# Data & models
-data/
-models/
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated model artefacts and reports
+models/*
+!models/.gitkeep
+reports/*
+!reports/.gitkeep
 *.pkl
-*.csv
+*.joblib
+
+# Preserve the small, public example dataset tracked by this project.
+data/
+!data/
+!data/raw/
+!data/raw/diabetes.csv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
