@@ -123,11 +123,11 @@ curl -X POST "http://127.0.0.1:8000/predict" \
     "Insulin": 80,
     "BMI": 28.5,
     "DiabetesPedigreeFunction": 0.4,
-    "Age":  thirty
+    "Age": 30
   }'
 ```
 
-Replace the illustrative `Age` value with a number, for example `30`. The API returns a model score and a threshold-based research classification. It does not provide a medical diagnosis.
+The API returns a model score and a threshold-based research classification. It does not provide a medical diagnosis.
 
 ## Dataset
 
