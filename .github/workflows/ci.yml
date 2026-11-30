@@ -43,7 +43,7 @@ jobs:
           assert len(code_cells) >= 12, "Expected a substantive executable analysis"
           for index, cell in enumerate(code_cells):
               compile(cell.source, f"{path}:cell-{index}", "exec")
-          assert any("plt.show()" in cell.source for cell in code_cells), "Expected runtime chart rendering"
+          assert any("display(plt.gcf())" in cell.source for cell in code_cells), "Expected runtime chart rendering"
           assert any("display(" in cell.source for cell in code_cells), "Expected runtime table display"
           print(f"Validated {path}: {len(notebook.cells)} cells, {len(code_cells)} executable cells")
           PY
