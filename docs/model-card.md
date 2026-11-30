@@ -20,13 +20,33 @@ The model is not approved or validated for diagnosis, treatment, triage, clinica
 ## Training and evaluation
 
 - Stratified 80/20 train/holdout split.
-- Fixed random seed for reproducibility.
+- Fixed random seed (42) for reproducibility.
 - Five-fold stratified cross-validation on the training partition only.
 - Candidate selection by mean cross-validated ROC-AUC.
 - One final evaluation on the holdout partition.
 - The decision threshold is configurable and defaults to 0.50.
 
 The training command records accuracy, precision, sensitivity/recall, specificity, F1, ROC-AUC, average precision and the confusion matrix. Fresh metrics are written to `reports/evaluation.json`.
+
+## Reproducibility run (30 November 2026)
+
+GitHub Actions successfully executed the full training workflow against the committed 768-row dataset. The selected candidate was Logistic Regression.
+
+| Metric | Result |
+|---|---:|
+| Training-fold CV ROC-AUC (Logistic Regression) | 0.8444 |
+| Training-fold CV ROC-AUC (Random Forest) | 0.8389 |
+| Holdout accuracy | 73.38% |
+| Holdout precision | 60.32% |
+| Holdout recall / sensitivity | 70.37% |
+| Holdout specificity | 75.00% |
+| Holdout F1 | 64.96% |
+| Holdout ROC-AUC | 81.26% |
+| Holdout average precision | 67.27% |
+
+The holdout confusion matrix was 75 true negatives, 25 false positives, 16 false negatives and 38 true positives (154 holdout observations). The threshold was 0.50. These results describe one seeded random split from this dataset; they are not external validation, a guarantee of future performance or evidence of clinical utility. The model scores have not been calibrated for clinical probability interpretation.
+
+The CI run also generated the fitted Joblib pipeline and `reports/evaluation.json` as the `diabetes-model-evaluation` workflow artifact. The artifact is retained by GitHub Actions for 14 days.
 
 ## Limitations
 
