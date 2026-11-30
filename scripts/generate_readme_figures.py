@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -16,7 +15,6 @@ from typing import Any
 
 INK = "#172033"
 MUTED = "#64748b"
-GRID = "#e2e8f0"
 BLUE = "#2563eb"
 TEAL = "#0f766e"
 ORANGE = "#d97706"
