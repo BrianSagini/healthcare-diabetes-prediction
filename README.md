@@ -185,6 +185,15 @@ The training workflow:
 
 The checked-in diagrams document the successful CI run. Run the training command locally to generate fresh metrics for the current dataset file; update the diagrams and model card whenever the dataset or methodology changes.
 
+## Interactive notebooks
+
+The notebooks are maintained companions to the Python package:
+
+1. [Exploratory Data Analysis & Reproducible Modelling](notebooks/healthcare_diabetis_project.ipynb) — dataset overview, zero-sentinel review, feature distributions, model training and evaluation.
+2. [Model Evaluation & Findings](notebooks/Diabetes%20Prediction%20Using%20Machine%20Learning.ipynb) — cross-validation comparison, holdout metrics and confusion-matrix interpretation.
+
+Run the training command before opening the second notebook. Both notebooks load the same training implementation and evaluation JSON used by the command-line workflow; they do not maintain separate model-training logic.
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
