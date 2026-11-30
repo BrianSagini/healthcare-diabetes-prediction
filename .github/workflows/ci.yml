@@ -25,7 +25,7 @@ jobs:
       - name: Install project
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -e ".[dev,notebook]"
 
       - name: Validate notebook JSON and Python cells
         run: |
@@ -33,10 +33,7 @@ jobs:
           import json
           from pathlib import Path
 
-          notebooks = [
-              Path("notebooks/healthcare_diabetis_project.ipynb"),
-              Path("notebooks/Diabetes Prediction Using Machine Learning.ipynb"),
-          ]
+          notebooks = [Path("notebooks/diabetes_prediction_end_to_end.ipynb")]
           for path in notebooks:
               notebook = json.loads(path.read_text(encoding="utf-8"))
               assert notebook["nbformat"] == 4
@@ -60,6 +57,34 @@ jobs:
             --data data/raw/diabetes.csv \
             --models-dir models \
             --reports-dir reports
+
+      - name: Execute consolidated visual notebook
+        env:
+          MPLBACKEND: Agg
+        run: |
+          mkdir -p /tmp/notebook-validation
+          jupyter nbconvert --to notebook --execute \
+            --output executed.ipynb \
+            --output-dir /tmp/notebook-validation \
+            --ExecutePreprocessor.timeout=600 \
+            notebooks/diabetes_prediction_end_to_end.ipynb
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("/tmp/notebook-validation/executed.ipynb")
+          notebook = json.loads(path.read_text(encoding="utf-8"))
+          image_outputs = [
+              output
+              for cell in notebook["cells"]
+              if cell["cell_type"] == "code"
+              for output in cell.get("outputs", [])
+              if output.get("output_type") in {"display_data", "execute_result"}
+              and ("image/png" in output.get("data", {}) or "image/svg+xml" in output.get("data", {}))
+          ]
+          assert len(image_outputs) >= 7, f"Expected at least 7 visual outputs, found {len(image_outputs)}"
+          print(f"Notebook executed successfully with {len(image_outputs)} visual outputs")
+          PY
 
       - name: Generate README figures from evaluation report
         run: python scripts/generate_readme_figures.py --report reports/evaluation.json --output-dir docs/images
